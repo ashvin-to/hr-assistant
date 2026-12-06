@@ -1,3 +1,23 @@
+import type { PointerEvent as ReactPointerEvent } from "react";
+
+/**
+ * Liquid Glass specular tracking: records the pointer position on the
+ * element as CSS variables consumed by the .liquid-glass::before sheen.
+ */
+export function liquidPointerMove(event: ReactPointerEvent<HTMLElement>): void {
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const x = ((event.clientX - rect.left) / rect.width) * 100;
+  const y = ((event.clientY - rect.top) / rect.height) * 100;
+  event.currentTarget.style.setProperty("--mx", `${x.toFixed(1)}%`);
+  event.currentTarget.style.setProperty("--my", `${y.toFixed(1)}%`);
+  event.currentTarget.style.setProperty("--specular", "1");
+}
+
+export function liquidPointerLeave(event: ReactPointerEvent<HTMLElement>): void {
+  event.currentTarget.style.setProperty("--specular", "0");
+}
+
 export function formatDate(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;

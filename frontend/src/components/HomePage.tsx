@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CalendarDays, FileText, History, RotateCcw, UserRound } from "lucide-react";
 import { userFacingError } from "../api";
+import { GlassCard } from "./liquid-glass/glass-card";
 import type { ChatResponse, EmployeeProfileDTO, LeaveBalanceDTO, LeaveHistoryDTO } from "../types";
 import { greeting } from "../utils";
 import { LeaveBalanceWidget } from "./widgets/LeaveBalanceWidget";
@@ -127,11 +128,11 @@ export function HomePage({
             {loading
               ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)
               : stats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl border border-border bg-surface px-5 py-4 shadow-sm">
+                  <GlassCard key={stat.label} className="px-5 py-4">
                     <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">{stat.label}</p>
                     <p className="tabular mt-1.5 truncate text-[22px] leading-tight font-semibold text-ink">{stat.value}</p>
                     <p className="mt-0.5 truncate text-xs text-muted">{stat.hint}</p>
-                  </div>
+                  </GlassCard>
                 ))}
           </div>
 

@@ -3,43 +3,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --paper: #f6f5f1;
-  --surface: #ffffff;
-  --surface-raised: #fdfdfc;
+  --paper: rgba(255, 255, 255, 0);
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-raised: rgba(255, 255, 255, 0.78);
   --ink: #211d19;
   --ink-soft: #57534e;
   --muted: #7d766c;
-  --border: #e4ded2;
-  --border-strong: #d3cbbb;
+  --border: rgba(70, 58, 40, 0.14);
+  --border-strong: rgba(70, 58, 40, 0.24);
   --accent: #175e54;
   --accent-strong: #0f4a42;
-  --accent-soft: #e8f1ed;
+  --accent-soft: rgba(23, 94, 84, 0.10);
   --accent-ink: #ffffff;
   --warning: #9a5b12;
-  --warning-soft: #fbf0dd;
+  --warning-soft: rgba(251, 240, 221, 0.85);
   --danger: #b42318;
-  --danger-soft: #fdeeec;
+  --danger-soft: rgba(253, 238, 236, 0.85);
   --focus: #175e54;
+  --glass-shadow: 0 8px 32px rgba(31, 38, 35, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.55);
 }
 
 .dark {
-  --paper: #171614;
-  --surface: #201e1c;
-  --surface-raised: #262320;
+  --paper: rgba(255, 255, 255, 0);
+  --surface: rgba(30, 28, 26, 0.58);
+  --surface-raised: rgba(38, 35, 32, 0.72);
   --ink: #f2efe9;
   --ink-soft: #c9c2b8;
   --muted: #9a938a;
-  --border: #36312b;
-  --border-strong: #4a443b;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.20);
   --accent: #5fb8a6;
   --accent-strong: #8fd2c3;
-  --accent-soft: #17332e;
+  --accent-soft: rgba(95, 184, 166, 0.14);
   --accent-ink: #10201c;
   --warning: #e8b36a;
-  --warning-soft: #3a2d17;
+  --warning-soft: rgba(58, 45, 23, 0.85);
   --danger: #ff9d94;
-  --danger-soft: #3b201d;
+  --danger-soft: rgba(59, 32, 29, 0.85);
   --focus: #5fb8a6;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.10);
 }
 
 @theme inline {
@@ -66,11 +70,155 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  background: #f3f1ec;
+}
+
+html.dark {
+  background: #141211;
 }
 
 body {
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
+}
+
+/* Soft gradient backdrop that the frosted-glass surfaces blur over */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 34rem at 12% 8%, rgba(20, 184, 166, 0.20), transparent 65%),
+    radial-gradient(44rem 30rem at 88% 12%, rgba(245, 158, 11, 0.15), transparent 65%),
+    radial-gradient(58rem 40rem at 72% 95%, rgba(23, 94, 84, 0.17), transparent 65%),
+    linear-gradient(180deg, #f8f6f1 0%, #efece4 100%);
+}
+
+.dark body::before {
+  background:
+    radial-gradient(52rem 34rem at 12% 8%, rgba(45, 212, 191, 0.13), transparent 65%),
+    radial-gradient(44rem 30rem at 88% 12%, rgba(245, 158, 11, 0.09), transparent 65%),
+    radial-gradient(58rem 40rem at 72% 95%, rgba(95, 184, 166, 0.12), transparent 65%),
+    linear-gradient(180deg, #1a1816 0%, #100f0e 100%);
+}
+
+/* Liquid layer: slowly drifting colour fields beneath the glass */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(12px);
+  background:
+    radial-gradient(28rem 28rem at 22% 78%, rgba(45, 212, 191, 0.16), transparent 65%),
+    radial-gradient(24rem 24rem at 82% 62%, rgba(251, 191, 36, 0.12), transparent 65%);
+  animation: liquid-drift 26s ease-in-out infinite alternate;
+}
+
+.dark body::after {
+  background:
+    radial-gradient(28rem 28rem at 22% 78%, rgba(45, 212, 191, 0.10), transparent 65%),
+    radial-gradient(24rem 24rem at 82% 62%, rgba(251, 191, 36, 0.07), transparent 65%);
+}
+
+@keyframes liquid-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+/* Frosted glass on every surface token, with a liquid specular top edge */
+.bg-surface,
+.bg-raised {
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+/* Liquid press feedback on every interactive element */
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+/*
+ * Liquid Glass (Apple HIG): reserved for the functional layer — navigation,
+ * floating controls, popovers — not content cards. Combines backdrop blur +
+ * saturation (on .bg-surface) with a pointer-tracked specular highlight
+ * (::before) and a refraction-style bright edge (::after).
+ */
+/* NOTE: .liquid-glass intentionally does NOT set `position` — elements keep
+   their own Tailwind positioning (fixed bubble/panel, relative nav/cards),
+   which the ::before/::after layers anchor to. Setting position here would
+   override the layered .fixed/.absolute utilities. */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.30), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 30%);
+  opacity: var(--specular, 0);
+  transition: opacity 350ms ease;
+}
+
+.dark .liquid-glass::before {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10), transparent 30%);
+}
+
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0.10) 32%,
+    rgba(255, 255, 255, 0.04) 62%,
+    rgba(255, 255, 255, 0.38)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.dark .liquid-glass::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.08) 32%,
+    rgba(255, 255, 255, 0.03) 62%,
+    rgba(255, 255, 255, 0.22)
+  );
 }
 
 /* Visible, consistent focus for keyboard users */
@@ -96,7 +244,23 @@ body {
 }
 
 .message-in {
-  animation: message-in 160ms ease-out both;
+  animation: message-in 240ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.panel-in {
+  animation: panel-in 240ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  transform-origin: bottom right;
 }
 
 @keyframes typing-dot {
@@ -124,11 +288,11 @@ body {
 
 @keyframes drawer-in {
   from {
-    transform: translateX(-12px);
+    transform: translateY(-6px);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
   }
 }
@@ -142,10 +306,55 @@ body {
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* Dropdown menu: swells out of its trigger, items settle one after another */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92, 0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+.menu-in {
+  animation: menu-in 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  transform-origin: top right;
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-item-in {
+  animation: menu-item-in 220ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation-delay: calc(var(--glass-i, 0) * 35ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .message-in,
   .drawer-in,
+  .panel-in,
+  .menu-in,
+  .menu-item-in,
   .typing-dot {
     animation: none;
   }
+
+  body::after {
+    animation: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
+
 }

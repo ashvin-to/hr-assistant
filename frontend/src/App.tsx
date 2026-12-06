@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, MessagesSquare, X } from "lucide-react";
+import { MessagesSquare, X } from "lucide-react";
 import { api, ApiError } from "./api";
 import { AssistantPage } from "./components/AssistantPage";
 import { HomePage } from "./components/HomePage";
 import { Login } from "./components/Login";
-import { Sidebar } from "./components/Sidebar";
+import { TopNav } from "./components/TopNav";
 import { WidgetPage } from "./components/WidgetPage";
 import type { ChatResponse, EmployeeProfileDTO, View } from "./types";
-
-const VIEW_TITLES: Record<View, string> = {
-  home: "Home",
-  assistant: "HR Assistant",
-  profile: "My Profile",
-  balance: "Leave Balance",
-  history: "Leave History",
-};
+import { GlassButton } from "./components/liquid-glass/glass-button";
+import { GlassCard } from "./components/liquid-glass/glass-card";
 
 function initialDark(): boolean {
   const stored = localStorage.getItem("acme-theme");
@@ -27,7 +21,6 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [view, setView] = useState<View>("home");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [chatSessionKey, setChatSessionKey] = useState(0);
   const [assistantOpen, setAssistantOpen] = useState(false);
   // Session cache for data-page questions (Home / Profile / Balance / History):
@@ -95,7 +88,6 @@ export default function App() {
     setView("home");
     setChatSessionKey((k) => k + 1);
     setPendingQuestion(null);
-    setMobileNavOpen(false);
   }, []);
 
   /** Open the persistent assistant bubble, optionally sending a question through it. */
@@ -146,36 +138,17 @@ export default function App() {
   const firstName = profile.full_name.split(/\s+/)[0] ?? profile.full_name;
 
   return (
-    <div className="flex min-h-dvh bg-paper text-ink">
-      <Sidebar
+    <div className="relative min-h-dvh text-ink">
+      <TopNav
         profile={profile}
         view={assistantOpen ? "assistant" : view}
         onNavigate={handleNavigate}
         onLogout={() => void handleLogout()}
         dark={dark}
         onToggleTheme={() => setDark((v) => !v)}
-        mobileOpen={mobileNavOpen}
-        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label="Open navigation"
-            aria-expanded={mobileNavOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-paper lg:hidden"
-          >
-            <Menu size={19} />
-          </button>
-          <h1 className="text-[15px] font-semibold tracking-tight text-ink" aria-current="page">
-            {VIEW_TITLES[view]}
-          </h1>
-          <span className="tabular ml-auto hidden text-xs text-muted sm:block">
-            {profile.employee_code} · {profile.department}
-          </span>
-        </header>
 
         <main className="flex min-h-0 flex-1 flex-col">
           {view === "home" && (
@@ -218,23 +191,25 @@ export default function App() {
       {/* Persistent HR Assistant bubble + panel: mounted on every page
           (including Home) and kept mounted when closed, so the conversation
           survives navigation. */}
-      <button
-        type="button"
+      <GlassButton
+        material="tinted"
+        size="lg"
+        icon={<MessagesSquare size={18} aria-hidden="true" />}
+        iconPosition="start"
         onClick={() => setAssistantOpen((v) => !v)}
         aria-expanded={assistantOpen}
         aria-controls="assistant-panel"
         aria-label="HR Assistant chat"
-        className="fixed right-4 bottom-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink shadow-lg transition-colors hover:bg-accent-strong sm:right-5 sm:bottom-5"
+        className="fixed right-4 bottom-4 z-50 bg-accent text-accent-ink shadow-xl sm:right-5 sm:bottom-5"
       >
-        <MessagesSquare size={18} aria-hidden="true" />
         HR Assistant
-      </button>
+      </GlassButton>
 
-      <div
+      <GlassCard
         id="assistant-panel"
         role="dialog"
         aria-label="HR Assistant"
-        className={`fixed inset-x-3 bottom-20 z-40 flex h-[min(640px,calc(100dvh-7.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-paper shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-24 sm:h-[min(640px,calc(100dvh-8.5rem))] sm:w-[400px] ${
+        className={`panel-in fixed inset-x-3 bottom-20 z-40 flex h-[min(640px,calc(100dvh-7.5rem))] flex-col overflow-hidden rounded-3xl shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-24 sm:h-[min(640px,calc(100dvh-8.5rem))] sm:w-[400px] ${
           assistantOpen ? "flex" : "hidden"
         }`}
       >
@@ -259,7 +234,7 @@ export default function App() {
           onUnauthorized={handleSessionExpired}
           pendingQuestion={pendingQuestion}
         />
-      </div>
+      </GlassCard>
     </div>
   );
 }

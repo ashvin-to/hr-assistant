@@ -35,6 +35,14 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+async function signOutViaUserMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /user menu/i }));
+  // In jsdom the menu's opening spring never advances (no frame clock), so
+  // items stay visibility-hidden; query them hidden:true (click still fires).
+  const item = await screen.findByRole("menuitem", { name: /sign out/i, hidden: true });
+  await user.click(item);
+}
+
 describe("authentication flow", () => {
   it("shows the login screen when unauthenticated", async () => {
     installFetchStub({
@@ -74,7 +82,7 @@ describe("authentication flow", () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole("button", { name: /HR Assistant chat/i });
-    await user.click(screen.getByRole("button", { name: /sign out/i }));
+    await signOutViaUserMenu(user);
     expect(await screen.findByRole("heading", { name: /sign in to the employee portal/i })).toBeInTheDocument();
   });
 });
@@ -181,7 +189,7 @@ describe("persistent assistant bubble", () => {
 
     // Close the bubble, navigate to Leave Balance, reopen — history intact.
     await user.click(screen.getByRole("button", { name: /close assistant/i }));
-    await user.click(screen.getByRole("button", { name: /^Leave Balance$/ }));
+    await user.click(screen.getByRole("radio", { name: /^Leave Balance$/ }));
     await user.click(screen.getByRole("button", { name: /HR Assistant chat/i }));
     expect(screen.getByRole("dialog")).not.toHaveClass("hidden");
     expect(screen.getAllByText("Show my profile").length).toBeGreaterThan(1);
@@ -193,9 +201,9 @@ describe("persistent assistant bubble", () => {
     render(<App />);
     await screen.findByTestId("total-remaining"); // Home balance loaded (1 call)
 
-    await user.click(screen.getByRole("button", { name: /^Leave Balance$/ }));
-    // Header title + page title both read "Leave Balance" once the page mounts.
-    await waitFor(() => expect(screen.getAllByRole("heading", { name: "Leave Balance" }).length).toBeGreaterThan(1));
+    await user.click(screen.getByRole("radio", { name: /^Leave Balance$/ }));
+    // The Leave Balance page heading appears once the page mounts.
+    await waitFor(() => expect(screen.getAllByRole("heading", { name: "Leave Balance" }).length).toBe(1));
     await waitFor(() => expect(screen.getAllByTestId("remaining-SICK").length).toBeGreaterThan(0));
 
     const balanceCalls = fetchMock.mock.calls.filter((c) =>
@@ -271,7 +279,7 @@ describe("account switching and cache invalidation", () => {
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
     expect(await screen.findByTestId("total-remaining")).toHaveTextContent("9");
 
-    await user.click(screen.getByRole("button", { name: /sign out/i }));
+    await signOutViaUserMenu(user);
     await screen.findByRole("heading", { name: /sign in to the employee portal/i });
 
     // Sign in as Sneha — her balance page must show HER data, not Priya's cache.
@@ -280,7 +288,7 @@ describe("account switching and cache invalidation", () => {
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
     expect(await screen.findByTestId("total-remaining")).toHaveTextContent("0");
 
-    await user.click(screen.getByRole("button", { name: /^Leave Balance$/ }));
+    await user.click(screen.getByRole("radio", { name: /^Leave Balance$/ }));
     expect(await screen.findByTestId("remaining-ANNUAL")).toHaveTextContent("0");
     expect(screen.queryAllByTestId("remaining-SICK")).toHaveLength(0);
   });

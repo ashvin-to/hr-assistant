@@ -1,4 +1,5 @@
 import { BadgeCheck, Briefcase, CalendarDays, MapPin, UserRound, Users } from "lucide-react";
+import { GlassCard } from "../liquid-glass/glass-card";
 import type { EmployeeProfileDTO } from "../../types";
 import { formatDate, initials } from "../../utils";
 
@@ -26,7 +27,7 @@ function Row({
 
 export function EmployeeProfileCard({ profile }: { profile: EmployeeProfileDTO }) {
   return (
-    <section aria-label="Employee profile" className="rounded-2xl border border-border bg-surface shadow-sm">
+    <GlassCard role="region" aria-label="Employee profile" className="overflow-hidden">
       <div className="flex items-center gap-4 border-b border-border px-5 py-5">
         <span
           aria-hidden="true"
@@ -62,6 +63,6 @@ export function EmployeeProfileCard({ profile }: { profile: EmployeeProfileDTO }
           {profile.designation}
         </Row>
       </dl>
-    </section>
+    </GlassCard>
   );
 }

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { AlertCircle, CalendarRange, Eye, EyeOff, FileText, KeyRound, Loader2, Mail, UserRound } from "lucide-react";
+import { GlassButton } from "./liquid-glass/glass-button";
+import { liquidPointerLeave, liquidPointerMove } from "../utils";
 
 const DEMO_EMAIL = "priya.sharma@acme.example";
 const DEMO_PASSWORD = "demo-password-2026";
@@ -32,9 +34,14 @@ export function Login({
   }
 
   return (
-    <div className="flex min-h-dvh bg-paper">
-      {/* Brand panel — solid deep spruce, no decoration-for-decoration's-sake */}
-      <aside className="hidden w-[42%] flex-col justify-between bg-accent-strong p-10 text-accent-ink lg:flex" aria-hidden="true">
+    <div className="flex min-h-dvh gap-4 p-4">
+      {/* Brand panel — frosted deep spruce glass over the backdrop */}
+      <aside
+        className="liquid-glass relative hidden w-[42%] flex-col justify-between rounded-3xl border border-white/25 bg-accent-strong/80 p-10 text-accent-ink shadow-2xl backdrop-blur-xl lg:flex"
+        aria-hidden="true"
+        onPointerMove={liquidPointerMove}
+        onPointerLeave={liquidPointerLeave}
+      >
         <div>
           <p className="text-sm font-semibold tracking-[0.18em] uppercase opacity-80">Acme Software</p>
           <h1 className="mt-10 max-w-md text-4xl leading-tight font-semibold tracking-tight">
@@ -57,8 +64,12 @@ export function Login({
         </ul>
       </aside>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-10">
-        <div className="w-full max-w-sm">
+      <main className="flex flex-1 items-center justify-center px-2 py-8">
+        <div
+          className="liquid-glass relative w-full max-w-md rounded-3xl border border-border bg-surface p-7 shadow-2xl backdrop-blur-xl sm:p-8"
+          onPointerMove={liquidPointerMove}
+          onPointerLeave={liquidPointerLeave}
+        >
           <p className="text-sm font-semibold tracking-[0.18em] text-accent uppercase lg:hidden">Acme Software</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink">Sign in to the employee portal</h2>
           <p className="mt-1.5 text-sm text-ink-soft">Use your Acme account to continue.</p>
@@ -121,10 +132,12 @@ export function Login({
                 </button>
               </div>
             </div>
-            <button
+            <GlassButton
               type="submit"
+              material="tinted"
+              size="lg"
               disabled={submitting}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full bg-accent text-accent-ink"
             >
               {submitting ? (
                 <>
@@ -133,7 +146,7 @@ export function Login({
               ) : (
                 "Sign in"
               )}
-            </button>
+            </GlassButton>
           </form>
 
           <div className="mt-6 rounded-xl border border-dashed border-border-strong bg-surface px-4 py-3.5">

@@ -1,4 +1,5 @@
 import { CalendarDays } from "lucide-react";
+import { GlassCard } from "../liquid-glass/glass-card";
 import type { LeaveHistoryDTO, LeaveStatus } from "../../types";
 import { formatDate } from "../../utils";
 
@@ -24,17 +25,17 @@ function statusLabel(status: string): string {
 export function LeaveHistoryWidget({ history }: { history: LeaveHistoryDTO }) {
   if (history.items.length === 0) {
     return (
-      <section aria-label="Leave history" className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+      <GlassCard role="region" aria-label="Leave history" className="p-5">
         <p className="flex items-center gap-2 text-sm text-ink-soft">
           <CalendarDays size={16} className="text-muted" aria-hidden="true" />
           You have no recorded leave requests.
         </p>
-      </section>
+      </GlassCard>
     );
   }
 
   return (
-    <section aria-label="Leave history" className="rounded-2xl border border-border bg-surface shadow-sm">
+    <GlassCard role="region" aria-label="Leave history" className="overflow-hidden">
       <header className="border-b border-border px-5 py-4">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
           <CalendarDays size={16} className="text-accent" aria-hidden="true" />
@@ -60,6 +61,6 @@ export function LeaveHistoryWidget({ history }: { history: LeaveHistoryDTO }) {
           </li>
         ))}
       </ul>
-    </section>
+    </GlassCard>
   );
 }

@@ -1,21 +1,22 @@
 import { CalendarRange, Info } from "lucide-react";
+import { GlassCard } from "../liquid-glass/glass-card";
 import type { LeaveBalanceDTO } from "../../types";
 import { percentUsed } from "../../utils";
 
 export function LeaveBalanceWidget({ balance }: { balance: LeaveBalanceDTO }) {
   if (balance.record_count === 0 || balance.items.length === 0) {
     return (
-      <section aria-label="Leave balance" className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+      <GlassCard role="region" aria-label="Leave balance" className="p-5">
         <p className="flex items-center gap-2 text-sm text-ink-soft">
           <Info size={16} className="text-muted" aria-hidden="true" />
           No leave balance records are recorded for {balance.leave_year}.
         </p>
-      </section>
+      </GlassCard>
     );
   }
 
   return (
-    <section aria-label="Leave balance" className="rounded-2xl border border-border bg-surface shadow-sm">
+    <GlassCard role="region" aria-label="Leave balance" className="overflow-hidden">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
           <CalendarRange size={16} className="text-accent" aria-hidden="true" />
@@ -71,6 +72,6 @@ export function LeaveBalanceWidget({ balance }: { balance: LeaveBalanceDTO }) {
           );
         })}
       </ul>
-    </section>
+    </GlassCard>
   );
 }

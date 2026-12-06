@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, RotateCcw, SendHorizonal } from "lucide-react";
 import { ApiError, userFacingError } from "../api";
+import { GlassButton } from "./liquid-glass/glass-button";
+import { GlassCard } from "./liquid-glass/glass-card";
 import type { ChatResponse } from "../types";
 import { WidgetRenderer } from "./widgets/WidgetRenderer";
 
@@ -190,15 +192,9 @@ export function AssistantPage({
         <div className="mx-auto w-full max-w-3xl px-4 pt-3 sm:px-6">
           <div className="scroll-thin flex gap-2 overflow-x-auto pb-1" aria-label="Quick actions">
             {QUICK_ACTIONS.map((action) => (
-              <button
-                key={action}
-                type="button"
-                onClick={() => send(action)}
-                disabled={sending}
-                className="shrink-0 rounded-full border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-ink-soft shadow-sm transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
-              >
+              <GlassButton key={action} size="sm" onClick={() => send(action)} disabled={sending} className="shrink-0">
                 {action}
-              </button>
+              </GlassButton>
             ))}
           </div>
 
@@ -212,7 +208,7 @@ export function AssistantPage({
             <label htmlFor="chat-input" className="sr-only">
               Message the HR assistant
             </label>
-            <div className="flex items-end gap-2 rounded-2xl border border-border-strong bg-surface p-2 shadow-sm focus-within:border-accent">
+            <GlassCard className="flex items-end gap-2 p-2">
               <textarea
                 id="chat-input"
                 rows={2}
@@ -228,15 +224,16 @@ export function AssistantPage({
                 placeholder="Ask about your profile, leave balance, history, or policy…"
                 className="max-h-28 min-h-11 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-ink placeholder:text-muted focus:outline-none"
               />
-              <button
+              <GlassButton
                 type="submit"
+                material="tinted"
+                size="sm"
                 disabled={!draft.trim() || sending}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <SendHorizonal size={17} aria-hidden="true" />
-              </button>
-            </div>
+                className="shrink-0 bg-accent text-accent-ink"
+                icon={<SendHorizonal size={17} aria-hidden="true" />}
+              />
+            </GlassCard>
             <p className="tabular mt-1.5 text-right text-[11px] text-muted" aria-live="off">
               {draft.length}/500
             </p>
