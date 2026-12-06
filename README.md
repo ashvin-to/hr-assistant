@@ -18,6 +18,19 @@ Frontend: React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · Lucide i
 
 ## Quick start
 
+One command runs the whole app (backend + frontend, no Docker needed):
+
+```bash
+make dev            # …or: ./scripts/dev.sh  ·  npm start
+```
+
+- Backend: <http://127.0.0.1:8000> · Frontend: <http://localhost:5173>
+- On first run it installs dependencies, migrates + seeds the SQLite database,
+  and creates `backend/.env` with a random `JWT_SECRET` if missing.
+- `Ctrl+C` stops both servers.
+
+Prefer separate terminals (or only one half of the app)? The individual steps:
+
 ```bash
 cd backend
 uv sync                                      # create .venv (Python 3.12), install deps
@@ -25,7 +38,7 @@ cp ../.env.example .env                      # then set a real JWT_SECRET (see b
 
 export JWT_SECRET="$(uv run python -c "import secrets; print(secrets.token_urlsafe(48))")"
 uv run python scripts/reset_db.py            # drop + migrate + seed (acme_hr.db)
-uv run uvicorn app.main:app --reload         # http://127.0.0.1:8000/health
+./scripts/start.sh                          # migrate + seed + serve on http://127.0.0.1:8000
 uv run pytest                                # offline test suite (no API key needed)
 ```
 
@@ -41,11 +54,12 @@ npm run typecheck                            # strict TypeScript
 npm run build                                # production build to dist/
 ```
 
-Shortcuts: `make install`, `make seed`, `make dev-backend`, `make dev-frontend`,
-`make test` (`make help` lists all targets). For a one-command demo without a
-local toolchain, run `docker compose up --build` and open
-<http://localhost:8080> (set `JWT_SECRET` in the environment for anything beyond
-a throwaway demo).
+Shortcuts: `make install`, `make seed`, `make dev`, `make dev-backend`,
+`make dev-frontend`, `make test` (`make help` lists all targets). For a
+one-command demo without a local toolchain, run `docker compose up --build` and
+open <http://localhost:8080> (set `JWT_SECRET` in the environment for anything
+beyond a throwaway demo). The backend container uses the same
+`backend/scripts/start.sh` entrypoint, so Docker and local runs boot identically.
 
 The Vite dev server proxies `/auth`, `/chat`, and `/health` to
 `http://127.0.0.1:8000` (override with `VITE_DEV_PROXY_TARGET`), so the browser

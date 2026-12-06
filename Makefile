@@ -1,8 +1,9 @@
-.PHONY: help install seed dev-backend dev-frontend test test-backend test-frontend typecheck build compose-up compose-down
+.PHONY: help install seed dev dev-backend dev-frontend test test-backend test-frontend typecheck build compose-up compose-down
 
 help:
 	@echo "make install       install backend (uv) and frontend (npm) dependencies"
 	@echo "make seed          reset + migrate + seed the local SQLite database"
+	@echo "make dev           run backend + frontend together with one command"
 	@echo "make dev-backend   run FastAPI on http://127.0.0.1:8000"
 	@echo "make dev-frontend  run Vite on http://localhost:5173"
 	@echo "make test          run backend + frontend tests"
@@ -17,8 +18,11 @@ install:
 seed:
 	cd backend && uv run python scripts/reset_db.py
 
+dev:
+	./scripts/dev.sh
+
 dev-backend:
-	cd backend && uv run uvicorn app.main:app --reload
+	cd backend && ./scripts/start.sh --reload
 
 dev-frontend:
 	cd frontend && npm run dev

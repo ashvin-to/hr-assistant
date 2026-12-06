@@ -11,10 +11,7 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
     volumes:
       - db-data:/data
-    # Seed only on first boot; later starts keep the database.
-    command: >
-      sh -c "[ -f /data/acme_hr.db ] || uv run python scripts/reset_db.py;
-             uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    # The image's scripts/start.sh migrates, seeds on first boot, and serves.
     healthcheck:
       test: ["CMD", "uv", "run", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s

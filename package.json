@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Root convenience scripts — the actual app lives in frontend/ (React) and backend/ (FastAPI).",
   "scripts": {
+    "start": "./scripts/dev.sh",
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix frontend test",

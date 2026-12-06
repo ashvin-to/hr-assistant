@@ -11,4 +11,7 @@ RUN uv sync --frozen --no-dev
 COPY . .
 
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Bind to all interfaces inside the container (nginx reaches the API by service name).
+ENV HOST=0.0.0.0
+# One command in the container: migrate, seed on first boot, then serve.
+CMD ["/app/scripts/start.sh"]
