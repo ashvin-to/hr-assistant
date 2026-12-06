@@ -114,7 +114,7 @@ summarize retrieved policy text. Configure in `backend/.env`, then restart the b
 |---|---|---|---|
 | `mock` (default) | Offline, deterministic | — | no key needed |
 | `groq` | Groq Cloud | `GROQ_API_KEY` | model `openai/gpt-oss-20b` |
-| `gemini` | Google Gemini | `GEMINI_API_KEY` | model `gemini-2.5-flash` |
+| `gemini` | Google Gemini | `GEMINI_API_KEY` | model `gemini-3.5-flash-lite` |
 | `local` | LM Studio / Ollama / vLLM / llama.cpp | `LLM_MODEL` (key optional) | base `http://127.0.0.1:1234/v1` (LM Studio); set `LLM_BASE_URL` for Ollama (`:11434/v1`) or vLLM (`:8000/v1`) |
 | `generic` (aliases `custom`, `openai-compatible`) | Any OpenAI-compatible endpoint | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` as needed | `LLM_PROVIDER_NAME` optional label |
 

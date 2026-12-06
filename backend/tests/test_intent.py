@@ -107,5 +107,5 @@ def test_mock_provider_classifies_and_unknown():
     assert result == ClassificationResult(intent=Intent.LEAVE_BALANCE)
     ambiguous = asyncio.run(mock.classify_intent("something vague"))
     assert ambiguous.intent == Intent.UNKNOWN
-    summary = asyncio.run(mock.summarize_policy("q?", ["excerpt one", "excerpt two"]))
+    summary = asyncio.run(mock.summarize_policy(["excerpt one", "excerpt two"]))
     assert summary == "excerpt one\n\nexcerpt two"

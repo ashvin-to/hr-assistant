@@ -87,8 +87,13 @@ class LLMProvider(Protocol):
         """Classify a user message. Receives NO employee data, ever."""
         ...
 
-    async def summarize_policy(self, question: str, excerpts: list[str]) -> str:
-        """Summarize retrieved policy excerpts only (never employee data)."""
+    async def summarize_policy(self, excerpts: list[str]) -> str:
+        """Summarize retrieved policy excerpts only (never employee data).
+
+        The excerpts are already selected deterministically from the user's
+        question, so no user-authored text is forwarded here: the model cannot
+        follow instructions embedded in the message.
+        """
         ...
 
 

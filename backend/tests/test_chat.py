@@ -45,9 +45,9 @@ class CountingProvider(MockProvider):
             return self._fixed
         return await super().classify_intent(message)
 
-    async def summarize_policy(self, question: str, excerpts: list[str]) -> str:
-        self.summarize_calls.append((question, list(excerpts)))
-        return await super().summarize_policy(question, excerpts)
+    async def summarize_policy(self, excerpts: list[str]) -> str:
+        self.summarize_calls.append(list(excerpts))
+        return await super().summarize_policy(excerpts)
 
 
 def install_provider(client, provider):

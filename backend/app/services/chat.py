@@ -6,8 +6,9 @@ Invariants enforced here:
   They are NEVER sent to the LLM, not even for paraphrasing.
 - The LLM (when configured) is used only to (a) classify ambiguous messages
   into the Intent enum — it receives the raw user message and nothing else —
-  and (b) optionally summarize retrieved *policy* excerpts, with numeric
-  validation and deterministic fallback.
+  and (b) optionally summarize retrieved *policy* excerpts, with grounding
+  validation and deterministic fallback. The summarizer receives the
+  excerpts only: no user-authored text, so it cannot be instructed.
 - Every failure path returns a safe, generic, structured response. Provider
   and DB error details are logged server-side only.
 """
@@ -182,8 +183,8 @@ class ChatOrchestrator:
         # failure or unsupported number -> deterministic excerpts.
         if self._provider is not None and getattr(self._provider, "name", None) != "mock":
             try:
-                summary = await self._provider.summarize_policy(message, excerpts)
-                if self._summary_is_grounded(summary, excerpts, message):
+                summary = await self._provider.summarize_policy(excerpts)
+                if self._summary_is_grounded(summary, excerpts):
                     text = summary
             except LLMError as exc:
                 logger.warning(
@@ -197,12 +198,42 @@ class ChatOrchestrator:
         )
 
     @staticmethod
-    def _summary_is_grounded(summary: str, excerpts: list[str], question: str) -> bool:
+    def _summary_is_grounded(summary: str, excerpts: list[str]) -> bool:
+        """Accept an LLM summary only when it looks derived from the excerpts.
+
+        The model output is untrusted text: it must stay short, contain no
+        secrets, use only numbers that appear in the excerpts, and share
+        enough vocabulary with them that it cannot be an injected message.
+        Otherwise the caller keeps the deterministic excerpt text.
+        """
         if not summary or not summary.strip() or len(summary) > 1500:
             return False
         lowered = summary.lower()
         if "system prompt" in lowered or "api key" in lowered:
             return False
-        allowed_numbers = set(re.findall(r"\d+(?:\.\d+)?", " ".join(excerpts) + " " + question))
+        if len([s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if s]) > 3:
+            return False
+        allowed_numbers = set(re.findall(r"\d+(?:\.\d+)?", " ".join(excerpts)))
         summary_numbers = set(re.findall(r"\d+(?:\.\d+)?", summary))
-        return summary_numbers <= allowed_numbers
+        if not summary_numbers <= allowed_numbers:
+            return False
+        excerpt_words = _content_words(" ".join(excerpts))
+        summary_words = _content_words(summary)
+        if not summary_words:
+            return False
+        shared = summary_words & excerpt_words
+        return len(shared) * 3 >= len(summary_words)
+
+
+_STOPWORDS = frozenset(
+    "the and for are but not you your with this that from have has had can could may "
+    "might must will would should shall do does did is was were be been being it its "
+    "their they them there these those what when where which who whom how why all any "
+    "both each few more most other some such no nor only own same so than then too very "
+    "just also into over under about after before between during out off on in at to of "
+    "as by or if".split()
+)
+
+
+def _content_words(text: str) -> set[str]:
+    return {word for word in re.findall(r"[a-z]{3,}", text.lower()) if word not in _STOPWORDS}

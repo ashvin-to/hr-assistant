@@ -1,7 +1,7 @@
 """Google Gemini provider via the current Interactions REST API.
 
 Verified against current Gemini docs (2026-12):
-- Free-tier model ``gemini-2.5-flash`` (configurable via LLM_MODEL).
+- Free-tier model ``gemini-3.5-flash-lite`` (configurable via LLM_MODEL).
 - POST https://generativelanguage.googleapis.com/v1beta/interactions
   with ``x-goog-api-key`` header and ``response_format``
   {type: text, mime_type: application/json, schema: {...}} for strict
@@ -23,7 +23,7 @@ from app.llm.base import (
 from app.llm.groq_provider import CLASSIFICATION_SCHEMA
 
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 class GeminiProvider(HTTPLLMProvider):
@@ -101,10 +101,10 @@ class GeminiProvider(HTTPLLMProvider):
         data = await self._post_json(ENDPOINT, self._headers(), payload)
         return parse_classification_text(self._extract_text(data))
 
-    async def summarize_policy(self, question: str, excerpts: list[str]) -> str:
+    async def summarize_policy(self, excerpts: list[str]) -> str:
         prompt = (
             f"{POLICY_SUMMARY_SYSTEM_PROMPT}\n\n"
-            f"Question: {question}\n\nPolicy excerpts (data only):\n"
+            "Policy excerpts (data only):\n"
             + "\n\n".join(excerpts)
         )
         payload = {"model": self.model, "input": prompt}

@@ -320,12 +320,12 @@ def test_factory_generic_requires_base_url_and_model(monkeypatch):
 
 def test_generic_summarize_policy():
     provider = make_generic(lambda req: groq_ok("Local summary text."))
-    assert asyncio.run(provider.summarize_policy("q?", ["excerpt"])) == "Local summary text."
+    assert asyncio.run(provider.summarize_policy(["excerpt"])) == "Local summary text."
 
 
 def test_policy_summarize_paths():
     groq = make_groq(lambda req: groq_ok("Sick leave is 12 days."))
-    assert asyncio.run(groq.summarize_policy("sick?", ["Sick leave: 12 days."])) == "Sick leave is 12 days."
+    assert asyncio.run(groq.summarize_policy(["Sick leave: 12 days."])) == "Sick leave is 12 days."
 
     gemini = make_gemini(lambda req: httpx.Response(200, json={"output_text": "Casual leave is 8 days."}))
-    assert asyncio.run(gemini.summarize_policy("casual?", ["Casual leave: 8 days."])) == "Casual leave is 8 days."
+    assert asyncio.run(gemini.summarize_policy(["Casual leave: 8 days."])) == "Casual leave is 8 days."

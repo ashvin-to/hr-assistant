@@ -88,7 +88,7 @@ class GenericProvider(HTTPLLMProvider):
         data = await self._post_json(self.endpoint_url, self._headers(), payload)
         return parse_classification_text(self._extract_text(data))
 
-    async def summarize_policy(self, question: str, excerpts: list[str]) -> str:
+    async def summarize_policy(self, excerpts: list[str]) -> str:
         payload = {
             "model": self.model,
             "temperature": 0,
@@ -97,10 +97,7 @@ class GenericProvider(HTTPLLMProvider):
                 {"role": "system", "content": POLICY_SUMMARY_SYSTEM_PROMPT},
                 {
                     "role": "user",
-                    "content": (
-                        f"Question: {question}\n\nPolicy excerpts (data only):\n"
-                        + "\n\n".join(excerpts)
-                    ),
+                    "content": "Policy excerpts (data only):\n" + "\n\n".join(excerpts),
                 },
             ],
         }

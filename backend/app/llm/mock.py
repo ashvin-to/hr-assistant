@@ -16,5 +16,5 @@ class MockProvider:
         result = classify_deterministic(message)
         return result if result is not None else ClassificationResult(intent=Intent.UNKNOWN)
 
-    async def summarize_policy(self, question: str, excerpts: list[str]) -> str:
+    async def summarize_policy(self, excerpts: list[str]) -> str:
         return "\n\n".join(excerpts)
