@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CalendarDays, FileText, History, RotateCcw, UserRound } from "lucide-react";
+import { AlertCircle, ArrowUpRight, CalendarDays, FileText, History, RotateCcw, UserRound } from "lucide-react";
 import { userFacingError } from "../api";
 import { GlassCard } from "./liquid-glass/glass-card";
+import { useHoverPill } from "../hooks/useHoverPill";
 import type { ChatResponse, EmployeeProfileDTO, LeaveBalanceDTO, LeaveHistoryDTO } from "../types";
 import { greeting } from "../utils";
 import { LeaveBalanceWidget } from "./widgets/LeaveBalanceWidget";
@@ -9,11 +10,11 @@ import { LeaveHistoryWidget } from "./widgets/LeaveHistoryWidget";
 
 type Ask = (message: string) => Promise<ChatResponse>;
 
-const QUICK_ACTIONS: Array<{ label: string; message: string; icon: React.ReactNode }> = [
-  { label: "My leave balance", message: "My leave balance", icon: <CalendarDays size={17} /> },
-  { label: "My leave history", message: "My leave history", icon: <History size={17} /> },
-  { label: "Show my profile", message: "Show my profile", icon: <UserRound size={17} /> },
-  { label: "Casual leave policy", message: "Casual leave policy", icon: <FileText size={17} /> },
+const QUICK_ACTIONS: Array<{ label: string; message: string; description: string; icon: React.ReactNode }> = [
+  { label: "My leave balance", message: "My leave balance", description: "Remaining quota by leave type", icon: <CalendarDays size={18} /> },
+  { label: "My leave history", message: "My leave history", description: "Latest requests and their statuses", icon: <History size={18} /> },
+  { label: "Show my profile", message: "Show my profile", description: "Your details, manager, and location", icon: <UserRound size={18} /> },
+  { label: "Casual leave policy", message: "Casual leave policy", description: "How casual leave works at Acme", icon: <FileText size={18} /> },
 ];
 
 function Skeleton({ className }: { className: string }) {
@@ -36,6 +37,7 @@ export function HomePage({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  const { containerRef: actionsRef, pillStyle: actionPillStyle, handlePointerOver, handleFocus, handlePointerLeave } = useHoverPill<string>();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -154,18 +156,44 @@ export function HomePage({
 
       <section aria-label="Quick actions" className="mt-6">
         <h2 className="text-sm font-semibold tracking-wide text-ink">Quick actions</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          ref={actionsRef}
+          className="relative mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4"
+          onPointerOver={handlePointerOver}
+          onPointerLeave={handlePointerLeave}
+          onFocusCapture={handleFocus}
+        >
+          <span
+            aria-hidden="true"
+            data-testid="hover-pill-grid"
+            className="pointer-events-none absolute top-0 left-0 z-0 rounded-xl bg-accent/20 shadow-sm backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none dark:bg-white/15"
+            style={actionPillStyle}
+          />
           {QUICK_ACTIONS.map((action) => (
             <button
               key={action.label}
               type="button"
+              data-action={action.label}
               onClick={() => onAskInAssistant(action.message)}
-              className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-ink shadow-sm transition-colors hover:border-accent hover:text-accent"
+              className="group relative z-10 flex min-h-[7.5rem] flex-col items-start gap-3 overflow-hidden rounded-2xl border border-border bg-surface px-4 py-4 text-left shadow-sm transition-colors hover:border-accent/60 hover:shadow-md"
             >
-              <span className="text-accent" aria-hidden="true">
-                {action.icon}
+              <span className="flex w-full items-start justify-between">
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
+                  aria-hidden="true"
+                >
+                  {action.icon}
+                </span>
+                <ArrowUpRight
+                  size={17}
+                  aria-hidden="true"
+                  className="text-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                />
               </span>
-              <span className="truncate">{action.label}</span>
+              <span>
+                <span className="block text-sm font-semibold text-ink">{action.label}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted">{action.description}</span>
+              </span>
             </button>
           ))}
         </div>

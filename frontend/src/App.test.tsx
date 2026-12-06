@@ -87,6 +87,20 @@ describe("authentication flow", () => {
   });
 });
 
+describe("user menu positioning", () => {
+  it("opens a width-constrained menu centred under its trigger", async () => {
+    installFetchStub(standardRoutes(routeChatByMessage()));
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = await screen.findByRole("button", { name: /user menu/i });
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const menu = await screen.findByRole("menu", { hidden: true });
+    expect(menu.className).toContain("w-[min(15rem,calc(100vw-2rem))]");
+    expect(menu.className).toContain("max-w-[calc(100vw-2rem)]");
+  });
+});
+
 describe("HR Assistant chat", () => {
   async function openAssistant(user: ReturnType<typeof userEvent.setup>) {
     render(<App />);
@@ -120,6 +134,19 @@ describe("HR Assistant chat", () => {
       .filter((i) => i?.body && String(i.body).includes("leave history"))
       .map((i) => JSON.parse(String(i?.body)) as { message: string });
     expect(bodies.some((b) => b.message === "My leave history")).toBe(true);
+  });
+
+  it("slides the hover pill across quick actions on hover", async () => {
+    installFetchStub(standardRoutes(routeChatByMessage()));
+    const user = userEvent.setup();
+    await openAssistant(user);
+    const pill = screen.getByTestId("hover-pill");
+    expect(pill.style.opacity).toBe("0");
+    const chip = within(screen.getByRole("dialog")).getByRole("button", { name: "My leave history" });
+    await user.hover(chip);
+    await waitFor(() => expect(pill.style.opacity).toBe("1"));
+    await user.unhover(chip);
+    await waitFor(() => expect(pill.style.opacity).toBe("0"));
   });
 
   it("shows a retryable error for malformed widget payloads (no invented widget)", async () => {
@@ -191,7 +218,7 @@ describe("persistent assistant bubble", () => {
     await user.click(screen.getByRole("button", { name: /close assistant/i }));
     await user.click(screen.getByRole("radio", { name: /^Leave Balance$/ }));
     await user.click(screen.getByRole("button", { name: /HR Assistant chat/i }));
-    expect(screen.getByRole("dialog")).not.toHaveClass("hidden");
+    expect(screen.getByRole("dialog")).not.toHaveClass("invisible");
     expect(screen.getAllByText("Show my profile").length).toBeGreaterThan(1);
   });
 
@@ -316,6 +343,25 @@ describe("account switching and cache invalidation", () => {
   });
 });
 
+describe("navbar tab hover preview", () => {
+  it("moves the selected tab on hover and restores it on leave", async () => {
+    installFetchStub(standardRoutes(routeChatByMessage()));
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("button", { name: /HR Assistant chat/i });
+
+    const homeTab = screen.getByRole("radio", { name: /^Home$/ });
+    const balanceTab = screen.getByRole("radio", { name: /^Leave Balance$/ });
+    expect(homeTab).toHaveAttribute("aria-checked", "true");
+
+    await user.hover(balanceTab);
+    await waitFor(() => expect(balanceTab).toHaveAttribute("aria-checked", "true"));
+
+    await user.unhover(balanceTab);
+    await waitFor(() => expect(homeTab).toHaveAttribute("aria-checked", "true"));
+  });
+});
+
 describe("responsive navigation", () => {
   it("opens the mobile navigation drawer from the header button", async () => {
     installFetchStub(standardRoutes(routeChatByMessage()));
@@ -324,6 +370,7 @@ describe("responsive navigation", () => {
     await screen.findByRole("button", { name: /HR Assistant chat/i });
     await user.click(screen.getByRole("button", { name: /open navigation/i }));
     expect(screen.getByTestId("mobile-nav")).toBeInTheDocument();
+    expect(screen.getByTestId("mobile-nav").className).toContain("w-[min(15rem,calc(100vw-2rem))]");
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: /close navigation/i }).length).toBeGreaterThan(0),
     );

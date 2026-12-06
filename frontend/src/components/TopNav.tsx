@@ -46,10 +46,26 @@ interface TopNavProps {
 
 export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleTheme }: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Hover preview: GlassLens travels on every `value` change, so transiently
+  // displaying the hovered tab makes the liquid lens slide there and back —
+  // the same split-second liquid as a tap, without selecting anything.
+  const [hoverValue, setHoverValue] = useState<View | null>(null);
 
   function go(next: View) {
+    setHoverValue(null);
     onNavigate(next);
     setMobileOpen(false);
+  }
+
+  /** Resolve a pointer/click target inside the tabs to a nav view, if any. */
+  function viewFromTarget(target: EventTarget | null): View | undefined {
+    const el = (target as Element | null)?.closest?.("[data-value],[role='radio']");
+    if (!el) return undefined;
+    const raw = (el as HTMLElement).dataset.value;
+    return (
+      NAV_ITEMS.find((i) => i.view === raw)?.view ??
+      NAV_ITEMS.find((i) => i.label === el.getAttribute("aria-label")?.trim() || i.label === el.textContent?.trim())?.view
+    );
   }
 
   return (
@@ -57,29 +73,64 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
       {/* No hand-rolled glass wrapper: the GlassTabs track, brand, and the
           glass user-menu trigger are the navbar's own liquid-glass layer. */}
       <div className="flex h-14 items-center gap-2 px-1 sm:px-2">
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-accent-soft hover:text-ink lg:hidden"
-          >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
+          <GlassDropdownMenu tempo="quick" open={mobileOpen} onOpenChange={setMobileOpen}>
+            <GlassDropdownMenuTrigger
+              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+              className="lg:hidden"
+            >
+              {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+            </GlassDropdownMenuTrigger>
+            <GlassDropdownMenuContent
+              align="start"
+              aria-label="Primary mobile"
+              data-testid="mobile-nav"
+              className="w-[min(15rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] lg:hidden"
+            >
+              {NAV_ITEMS.map((item) => (
+                <GlassDropdownMenuItem
+                  key={item.view}
+                  onSelect={() => go(item.view)}
+                  aria-current={view === item.view ? "page" : undefined}
+                  className={view === item.view ? "bg-accent text-accent-ink" : ""}
+                >
+                  {item.icon}
+                  {item.label}
+                </GlassDropdownMenuItem>
+              ))}
+              <p className="tabular px-3.5 pt-2 pb-1 text-xs text-muted">
+                {profile.full_name} · {profile.employee_code}
+              </p>
+            </GlassDropdownMenuContent>
+          </GlassDropdownMenu>
 
           <Brand />
 
-          <GlassTabs
-            aria-label="Primary"
-            size="lg"
-            value={view === "assistant" ? null : view}
-            onValueChange={(next) => go(next)}
-            options={NAV_ITEMS.map((item) => ({ value: item.view, label: item.label, icon: item.icon }))}
-            className="ml-6 hidden lg:inline-flex"
-          />
+          <div
+            className="ml-6 hidden lg:block"
+            onPointerOver={(e) => {
+              const next = viewFromTarget(e.target);
+              if (next) setHoverValue((prev) => (prev === next ? prev : next));
+            }}
+            onPointerLeave={() => setHoverValue(null)}
+            // Hover preview makes the hovered item read as "checked", which
+            // would suppress the segmented control's own change event on
+            // click — so resolve navigation here, in the capture phase.
+            onClickCapture={(e) => {
+              const next = viewFromTarget(e.target);
+              if (next) go(next);
+            }}
+          >
+            <GlassTabs
+              aria-label="Primary"
+              size="lg"
+              value={hoverValue ?? (view === "assistant" ? null : view)}
+              onValueChange={(next) => go(next)}
+              options={NAV_ITEMS.map((item) => ({ value: item.view, label: item.label, icon: item.icon }))}
+            />
+          </div>
 
           <div className="ml-auto flex items-center gap-1.5">
-            <GlassDropdownMenu>
+            <GlassDropdownMenu tempo="quick">
               <GlassDropdownMenuTrigger aria-label={`User menu for ${profile.full_name}`}>
                 <span
                   aria-hidden="true"
@@ -95,7 +146,11 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
                 </span>
                 <ChevronDown size={15} aria-hidden="true" className="text-muted" />
               </GlassDropdownMenuTrigger>
-              <GlassDropdownMenuContent align="end" aria-label="User menu">
+              <GlassDropdownMenuContent
+                align="center"
+                aria-label="User menu"
+                className="w-[min(15rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
+              >
                 <GlassDropdownMenuItem onSelect={() => go("profile")}>
                   <UserRound />
                   My Profile
@@ -113,32 +168,6 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
             </GlassDropdownMenu>
           </div>
         </div>
-
-        {mobileOpen && (
-          <nav
-            aria-label="Primary mobile"
-            data-testid="mobile-nav"
-            className="drawer-in mt-2 flex flex-col gap-1 rounded-2xl border border-border bg-surface p-2 shadow-xl backdrop-blur-xl lg:hidden"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.view}
-                type="button"
-                onClick={() => go(item.view)}
-                aria-current={view === item.view ? "page" : undefined}
-                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
-                  view === item.view ? "bg-accent text-accent-ink" : "text-ink-soft hover:bg-accent-soft hover:text-ink"
-                }`}
-              >
-                <span aria-hidden="true">{item.icon}</span>
-                {item.label}
-              </button>
-            ))}
-            <p className="tabular px-3 pt-2 text-xs text-muted">
-              {profile.full_name} · {profile.employee_code}
-            </p>
-          </nav>
-        )}
     </header>
   );
 }

@@ -3,6 +3,7 @@ import { AlertCircle, RotateCcw, SendHorizonal } from "lucide-react";
 import { ApiError, userFacingError } from "../api";
 import { GlassButton } from "./liquid-glass/glass-button";
 import { GlassCard } from "./liquid-glass/glass-card";
+import { useHoverPill } from "../hooks/useHoverPill";
 import type { ChatResponse } from "../types";
 import { WidgetRenderer } from "./widgets/WidgetRenderer";
 
@@ -43,6 +44,7 @@ export function AssistantPage({
   ]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const { containerRef: chipsRef, pillStyle: chipPillStyle, handlePointerOver, handleFocus, handlePointerLeave } = useHoverPill<string>();
   const nextId = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const handledNonce = useRef<number | null>(null);
@@ -190,9 +192,29 @@ export function AssistantPage({
 
       <div className="border-t border-border bg-paper">
         <div className="mx-auto w-full max-w-3xl px-4 pt-3 sm:px-6">
-          <div className="scroll-thin flex gap-2 overflow-x-auto pb-1" aria-label="Quick actions">
+          <div
+            ref={chipsRef}
+            className="scroll-thin relative flex gap-2 overflow-x-auto pb-1"
+            aria-label="Quick actions"
+            onPointerOver={handlePointerOver}
+            onPointerLeave={handlePointerLeave}
+            onFocusCapture={handleFocus}
+          >
+            <span
+              aria-hidden="true"
+              data-testid="hover-pill"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-accent/25 shadow-sm backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none dark:bg-white/15"
+              style={chipPillStyle}
+            />
             {QUICK_ACTIONS.map((action) => (
-              <GlassButton key={action} size="sm" onClick={() => send(action)} disabled={sending} className="shrink-0">
+              <GlassButton
+                key={action}
+                size="sm"
+                onClick={() => send(action)}
+                disabled={sending}
+                data-action={action}
+                className="relative z-10 shrink-0"
+              >
                 {action}
               </GlassButton>
             ))}
@@ -208,7 +230,7 @@ export function AssistantPage({
             <label htmlFor="chat-input" className="sr-only">
               Message the HR assistant
             </label>
-            <GlassCard className="flex items-end gap-2 p-2">
+            <GlassCard className="flex items-end gap-2 p-2 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
               <textarea
                 id="chat-input"
                 rows={2}

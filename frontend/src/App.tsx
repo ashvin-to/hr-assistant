@@ -36,6 +36,19 @@ export default function App() {
     localStorage.setItem("acme-theme", dark ? "dark" : "light");
   }, [dark]);
 
+  // Other glass surfaces snapshot the page behind them; when the assistant
+  // panel opens/closes that backdrop changes. The panel itself is excluded
+  // from those snapshots (data-glass-skip), and this nudge makes every
+  // surface repaint its backdrop once the toggle settles — no stale traces.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      document
+        .querySelectorAll("[data-glass-host]")
+        .forEach((el) => el.dispatchEvent(new Event("glass-measure")));
+    }, 220);
+    return () => window.clearTimeout(t);
+  }, [assistantOpen]);
+
   useEffect(() => {
     let cancelled = false;
     api
@@ -194,6 +207,7 @@ export default function App() {
       <GlassButton
         material="tinted"
         size="lg"
+        data-glass-skip=""
         icon={<MessagesSquare size={18} aria-hidden="true" />}
         iconPosition="start"
         onClick={() => setAssistantOpen((v) => !v)}
@@ -209,8 +223,14 @@ export default function App() {
         id="assistant-panel"
         role="dialog"
         aria-label="HR Assistant"
-        className={`panel-in fixed inset-x-3 bottom-20 z-40 flex h-[min(640px,calc(100dvh-7.5rem))] flex-col overflow-hidden rounded-3xl shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-24 sm:h-[min(640px,calc(100dvh-8.5rem))] sm:w-[400px] ${
-          assistantOpen ? "flex" : "hidden"
+        data-glass-skip=""
+        live
+        inert={!assistantOpen}
+        aria-hidden={!assistantOpen || undefined}
+        className={`fixed inset-x-3 bottom-20 z-40 flex h-[min(640px,calc(100dvh-7.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none sm:inset-x-auto sm:right-5 sm:bottom-24 sm:h-[min(640px,calc(100dvh-8.5rem))] sm:w-[400px] ${
+          assistantOpen
+            ? "visible translate-y-0 scale-100 opacity-100"
+            : "invisible pointer-events-none translate-y-2 scale-[0.92] opacity-0"
         }`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">

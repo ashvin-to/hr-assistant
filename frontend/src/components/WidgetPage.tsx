@@ -86,10 +86,7 @@ export function WidgetPage({
             </button>
           </div>
         ) : response ? (
-          <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-ink-soft">{response.message}</p>
-            <WidgetRenderer widgetType={response.widget_type} payload={response.widget_payload} />
-          </div>
+          <WidgetRenderer widgetType={response.widget_type} payload={response.widget_payload} />
         ) : null}
       </div>
     </div>
