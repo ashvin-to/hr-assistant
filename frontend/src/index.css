@@ -11,15 +11,17 @@
   --muted: #7d766c;
   --border: rgba(70, 58, 40, 0.14);
   --border-strong: rgba(70, 58, 40, 0.24);
-  --accent: #175e54;
-  --accent-strong: #0f4a42;
-  --accent-soft: rgba(23, 94, 84, 0.10);
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.10);
   --accent-ink: #ffffff;
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.12);
   --warning: #9a5b12;
   --warning-soft: rgba(251, 240, 221, 0.85);
   --danger: #b42318;
   --danger-soft: rgba(253, 238, 236, 0.85);
-  --focus: #175e54;
+  --focus: #4f46e5;
   --glass-shadow: 0 8px 32px rgba(31, 38, 35, 0.09);
   --glass-highlight: rgba(255, 255, 255, 0.55);
 }
@@ -33,15 +35,17 @@
   --muted: #9a938a;
   --border: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.20);
-  --accent: #5fb8a6;
-  --accent-strong: #8fd2c3;
-  --accent-soft: rgba(95, 184, 166, 0.14);
-  --accent-ink: #10201c;
+  --accent: #a5b4fc;
+  --accent-strong: #c7d2fe;
+  --accent-soft: rgba(165, 180, 252, 0.14);
+  --accent-ink: #1e1b4b;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.14);
   --warning: #e8b36a;
   --warning-soft: rgba(58, 45, 23, 0.85);
   --danger: #ff9d94;
   --danger-soft: rgba(59, 32, 29, 0.85);
-  --focus: #5fb8a6;
+  --focus: #a5b4fc;
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   --glass-highlight: rgba(255, 255, 255, 0.10);
 }
@@ -59,6 +63,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
@@ -71,10 +77,32 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   background: #f3f1ec;
+  color-scheme: light;
 }
 
 html.dark {
   background: #141211;
+  color-scheme: dark;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 body {
@@ -90,18 +118,18 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(52rem 34rem at 12% 8%, rgba(20, 184, 166, 0.20), transparent 65%),
-    radial-gradient(44rem 30rem at 88% 12%, rgba(245, 158, 11, 0.15), transparent 65%),
-    radial-gradient(58rem 40rem at 72% 95%, rgba(23, 94, 84, 0.17), transparent 65%),
-    linear-gradient(180deg, #f8f6f1 0%, #efece4 100%);
+    radial-gradient(52rem 34rem at 12% 8%, rgba(99, 102, 241, 0.20), transparent 65%),
+    radial-gradient(44rem 30rem at 88% 12%, rgba(14, 165, 233, 0.14), transparent 65%),
+    radial-gradient(58rem 40rem at 72% 95%, rgba(79, 70, 229, 0.15), transparent 65%),
+    linear-gradient(180deg, #f8f7fc 0%, #eeece7 100%);
 }
 
 .dark body::before {
   background:
-    radial-gradient(52rem 34rem at 12% 8%, rgba(45, 212, 191, 0.13), transparent 65%),
-    radial-gradient(44rem 30rem at 88% 12%, rgba(245, 158, 11, 0.09), transparent 65%),
-    radial-gradient(58rem 40rem at 72% 95%, rgba(95, 184, 166, 0.12), transparent 65%),
-    linear-gradient(180deg, #1a1816 0%, #100f0e 100%);
+    radial-gradient(52rem 34rem at 12% 8%, rgba(129, 140, 248, 0.15), transparent 65%),
+    radial-gradient(44rem 30rem at 88% 12%, rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(58rem 40rem at 72% 95%, rgba(129, 140, 248, 0.12), transparent 65%),
+    linear-gradient(180deg, #181716 0%, #100f12 100%);
 }
 
 /* Liquid layer: slowly drifting colour fields beneath the glass */
@@ -113,15 +141,15 @@ body::after {
   pointer-events: none;
   filter: blur(12px);
   background:
-    radial-gradient(28rem 28rem at 22% 78%, rgba(45, 212, 191, 0.16), transparent 65%),
-    radial-gradient(24rem 24rem at 82% 62%, rgba(251, 191, 36, 0.12), transparent 65%);
+    radial-gradient(28rem 28rem at 22% 78%, rgba(99, 102, 241, 0.16), transparent 65%),
+    radial-gradient(24rem 24rem at 82% 62%, rgba(56, 189, 248, 0.12), transparent 65%);
   animation: liquid-drift 26s ease-in-out infinite alternate;
 }
 
 .dark body::after {
   background:
-    radial-gradient(28rem 28rem at 22% 78%, rgba(45, 212, 191, 0.10), transparent 65%),
-    radial-gradient(24rem 24rem at 82% 62%, rgba(251, 191, 36, 0.07), transparent 65%);
+    radial-gradient(28rem 28rem at 22% 78%, rgba(129, 140, 248, 0.11), transparent 65%),
+    radial-gradient(24rem 24rem at 82% 62%, rgba(56, 189, 248, 0.08), transparent 65%);
 }
 
 @keyframes liquid-drift {

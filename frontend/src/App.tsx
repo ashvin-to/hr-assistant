@@ -36,18 +36,11 @@ export default function App() {
     localStorage.setItem("acme-theme", dark ? "dark" : "light");
   }, [dark]);
 
-  // Other glass surfaces snapshot the page behind them; when the assistant
-  // panel opens/closes that backdrop changes. The panel itself is excluded
-  // from those snapshots (data-glass-skip), and this nudge makes every
-  // surface repaint its backdrop once the toggle settles — no stale traces.
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      document
-        .querySelectorAll("[data-glass-host]")
-        .forEach((el) => el.dispatchEvent(new Event("glass-measure")));
-    }, 220);
-    return () => window.clearTimeout(t);
-  }, [assistantOpen]);
+  // No backdrop refresh needed on panel toggle: the panel and bubble are
+  // excluded from every other surface's snapshot (data-glass-skip), so
+  // nothing behind the remaining glass changes when it opens/closes.
+  // (Refreshing everything here used to add a repaint burst mid-animation,
+  // making menu opens feel inconsistently slow.)
 
   useEffect(() => {
     let cancelled = false;

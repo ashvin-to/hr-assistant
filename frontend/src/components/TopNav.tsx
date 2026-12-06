@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, History, House, LogOut, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import {
   GlassDropdownMenu,
@@ -9,7 +9,7 @@ import {
 } from "./liquid-glass/glass-dropdown-menu";
 import { GlassTabs } from "./liquid-glass/glass-tabs";
 import type { EmployeeProfileDTO, View } from "../types";
-import { initials } from "../utils";
+import { initials, refreshGlassSurfaces } from "../utils";
 
 const NAV_ITEMS: Array<{ view: View; label: string; icon: React.ReactNode }> = [
   { view: "home", label: "Home", icon: <House size={16} /> },
@@ -46,6 +46,24 @@ interface TopNavProps {
 
 export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleTheme }: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  // Ghost-capture fix, scoped: menus/panel/bubble/header are excluded from
+  // every surface's backdrop snapshot (data-glass-skip), so toggles and route
+  // changes no longer need a repaint nudge — and dispatching one to ~15
+  // surfaces mid-animation was itself causing jank. A theme flip DOES change
+  // every backdrop colour without touching host subtrees, so refresh then
+  // (double-rAF: after the new theme has painted, before the next frame).
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(refreshGlassSurfaces);
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [dark]);
   // Hover preview: GlassLens travels on every `value` change, so transiently
   // displaying the hovered tab makes the liquid lens slide there and back —
   // the same split-second liquid as a tap, without selecting anything.
@@ -69,10 +87,11 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
   }
 
   return (
-    <header className="sticky top-3 z-30 mx-auto mt-3 w-[min(1200px,calc(100%-1.5rem))]">
+    <header data-glass-skip="" className="sticky top-3 z-30 mx-auto mt-3 w-[min(1200px,calc(100%-1.5rem))]">
       {/* No hand-rolled glass wrapper: the GlassTabs track, brand, and the
           glass user-menu trigger are the navbar's own liquid-glass layer. */}
-      <div className="flex h-14 items-center gap-2 px-1 sm:px-2">
+      <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 px-1 sm:px-2">
+        <div className="col-start-1 flex items-center gap-2 justify-self-start">
           <GlassDropdownMenu tempo="quick" open={mobileOpen} onOpenChange={setMobileOpen}>
             <GlassDropdownMenuTrigger
               aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
@@ -84,6 +103,7 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
               align="start"
               aria-label="Primary mobile"
               data-testid="mobile-nav"
+              data-glass-skip=""
               className="w-[min(15rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] lg:hidden"
             >
               {NAV_ITEMS.map((item) => (
@@ -104,9 +124,10 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
           </GlassDropdownMenu>
 
           <Brand />
+        </div>
 
           <div
-            className="ml-6 hidden lg:block"
+            className="col-start-2 hidden justify-self-center lg:block"
             onPointerOver={(e) => {
               const next = viewFromTarget(e.target);
               if (next) setHoverValue((prev) => (prev === next ? prev : next));
@@ -129,8 +150,8 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
             />
           </div>
 
-          <div className="ml-auto flex items-center gap-1.5">
-            <GlassDropdownMenu tempo="quick">
+          <div className="col-start-3 flex items-center gap-1.5 justify-self-end">
+            <GlassDropdownMenu tempo="quick" open={userMenuOpen} onOpenChange={setUserMenuOpen}>
               <GlassDropdownMenuTrigger aria-label={`User menu for ${profile.full_name}`}>
                 <span
                   aria-hidden="true"
@@ -149,6 +170,7 @@ export function TopNav({ profile, view, onNavigate, onLogout, dark, onToggleThem
               <GlassDropdownMenuContent
                 align="center"
                 aria-label="User menu"
+                data-glass-skip=""
                 className="w-[min(15rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
               >
                 <GlassDropdownMenuItem onSelect={() => go("profile")}>

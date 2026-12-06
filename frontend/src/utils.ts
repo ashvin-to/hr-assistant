@@ -18,6 +18,19 @@ export function liquidPointerLeave(event: ReactPointerEvent<HTMLElement>): void 
   event.currentTarget.style.setProperty("--specular", "0");
 }
 
+/**
+ * Force every liquid-glass surface to re-measure/repaint its backdrop
+ * snapshot (the library's own `glass-measure` host event). Call after
+ * changes the surfaces cannot observe themselves — menus opening/closing,
+ * theme toggles, route changes — or their cached backdrop keeps showing
+ * captured colours/text from the previous scene for a moment.
+ */
+export function refreshGlassSurfaces(): void {
+  document
+    .querySelectorAll("[data-glass-host]")
+    .forEach((el) => el.dispatchEvent(new Event("glass-measure")));
+}
+
 export function formatDate(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;

@@ -4,14 +4,14 @@ import type { LeaveHistoryDTO, LeaveStatus } from "../../types";
 import { formatDate } from "../../utils";
 
 const STATUS_STYLES: Record<string, string> = {
-  APPROVED: "border-accent/30 bg-accent-soft text-accent",
+  APPROVED: "border-success/30 bg-success-soft text-success",
   PENDING: "border-warning/30 bg-warning-soft text-warning",
   REJECTED: "border-danger/30 bg-danger-soft text-danger",
   CANCELLED: "border-border-strong bg-paper text-muted",
 };
 
 const STATUS_DOT: Record<string, string> = {
-  APPROVED: "bg-accent",
+  APPROVED: "bg-success",
   PENDING: "bg-warning",
   REJECTED: "bg-danger",
   CANCELLED: "bg-muted",
