@@ -1,7 +1,7 @@
 """Google Gemini provider via the current Interactions REST API.
 
 Verified against current Gemini docs (2026-12):
-- Free-tier model example ``gemini-4-hydrogen`` (configurable via LLM_MODEL).
+- Free-tier model ``gemini-2.5-flash`` (configurable via LLM_MODEL).
 - POST https://generativelanguage.googleapis.com/v1beta/interactions
   with ``x-goog-api-key`` header and ``response_format``
   {type: text, mime_type: application/json, schema: {...}} for strict
@@ -23,7 +23,7 @@ from app.llm.base import (
 from app.llm.groq_provider import CLASSIFICATION_SCHEMA
 
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
-DEFAULT_MODEL = "gemini-4-hydrogen"
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 
 class GeminiProvider(HTTPLLMProvider):

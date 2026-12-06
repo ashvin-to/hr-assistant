@@ -48,6 +48,19 @@ _OTHER_EMPLOYEE_PATTERNS = [
 _POSSESSIVE_PATTERN = re.compile(
     r"\b([a-z][a-z'-]{1,30})'s\s+(leave|balance|profile|salary|history|details)\b"
 )
+# "How many leaves does Rahul have?" / "Has Priya taken leave?" — third-person
+# data requests have no possessive. Proper names are capitalised, so matching
+# the original (not lowered) message avoids flagging "does sick leave have …".
+_THIRD_PERSON_PATTERN = re.compile(
+    r"\b(?i:does|did|has|had)\s+([A-Z][a-z'-]{1,30})\s+(?i:have|has|taken|used|got)\b"
+)
+# "What is my manager's leave balance?" is the manager's data, not yours, even
+# though "my manager" is fine to ask about for name/profile basics.
+_MANAGER_DATA_PATTERN = re.compile(
+    r"\bmanager'?s\b.{0,40}\b(leave|leaves|balance|salary|history|profile|days?)\b"
+    r"|\b(leave|leaves|balance|salary|history|profile|days?)\b.{0,40}\bmanager'?s\b"
+    r"|\b(?i:does|did|has|had)\s+my manager\b.{0,40}\b(leave|leaves|balance|salary|history|profile|days?)\b"
+)
 _EMPLOYEE_CODE_PATTERN = re.compile(r"\b(ACM-\d{3})\b", re.IGNORECASE)
 
 
@@ -73,10 +86,18 @@ def is_unauthorized_message(message: str, employee: Employee | None) -> bool:
     own_tokens = _own_name_tokens(employee)
     for match in _POSSESSIVE_PATTERN.finditer(lowered):
         name = match.group(1)
-        if name in {"my", "manager", "company"}:
-            continue  # "my manager's name" / "company's policy" are legitimate
+        if name in {"my", "company"}:
+            continue  # "my leave balance" / "company's policy" are legitimate
         if name in own_tokens:
             continue  # referring to yourself by name
+        return True
+
+    if _MANAGER_DATA_PATTERN.search(lowered):
+        return True
+
+    for match in _THIRD_PERSON_PATTERN.finditer(message):
+        if match.group(1).lower() in own_tokens:
+            continue  # "Has Priya taken leave?" while signed in as Priya
         return True
 
     for match in _EMPLOYEE_CODE_PATTERN.finditer(message):
