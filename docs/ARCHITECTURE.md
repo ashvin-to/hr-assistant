@@ -1,7 +1,9 @@
 # Acme Software — AI Employee HR Assistant
 ## Repository Inspection & Architecture Proposal
 
-**Status:** Awaiting approval. No application code has been written.
+**Status:** Implemented. This document preserves the original design proposal;
+see `docs/DESIGN_NOTE.md` for the as-built design and `docs/SECURITY_AUDIT.md`
+for the security audit.
 **Priority order:** correctness → security → reliability → UI polish.
 
 ---

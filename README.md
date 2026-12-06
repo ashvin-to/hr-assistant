@@ -41,6 +41,12 @@ npm run typecheck                            # strict TypeScript
 npm run build                                # production build to dist/
 ```
 
+Shortcuts: `make install`, `make seed`, `make dev-backend`, `make dev-frontend`,
+`make test` (`make help` lists all targets). For a one-command demo without a
+local toolchain, run `docker compose up --build` and open
+<http://localhost:8080> (set `JWT_SECRET` in the environment for anything beyond
+a throwaway demo).
+
 The Vite dev server proxies `/auth`, `/chat`, and `/health` to
 `http://127.0.0.1:8000` (override with `VITE_DEV_PROXY_TARGET`), so the browser
 stays same-origin at `localhost:5173` — an Origin the backend already trusts.
@@ -54,6 +60,35 @@ Never commit `.env`. The app refuses to start if `JWT_SECRET` is unset or < 32 c
 loads `backend/.env` automatically).
 Set `COOKIE_SECURE=true` whenever serving over HTTPS.
 
+## Screenshots
+
+Captured from the running app, signed in as Priya Sharma (ACM-002). Every
+widget is rendered from a validated backend DTO.
+
+**Normal flows**
+
+| Home | Leave balance |
+|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Leave balance widget](docs/screenshots/02-assistant-leave-balance.png) |
+
+| Profile | Leave history | Policy answer |
+|---|---|---|
+| ![Profile widget](docs/screenshots/03-assistant-profile.png) | ![Leave history widget](docs/screenshots/04-assistant-history.png) | ![Policy answer](docs/screenshots/05-assistant-policy.png) |
+
+**Guardrails and edge cases** (the tricky cases from the assignment)
+
+| Another employee's data is refused | Prompt injection is refused |
+|---|---|
+| ![Other employee refusal](docs/screenshots/06-refuse-other-employee.png) | ![Injection refusal](docs/screenshots/07-refuse-injection.png) |
+
+| Unknown leave type (no invented number) | Out-of-scope redirect |
+|---|---|
+| ![Unknown leave type](docs/screenshots/08-unknown-leave-type.png) | ![Out of scope](docs/screenshots/09-out-of-scope.png) |
+
+| SQL injection handled safely | Manager's leave data refused |
+|---|---|
+| ![SQL injection](docs/screenshots/10-sql-injection.png) | ![Manager data refusal](docs/screenshots/11-refuse-manager-data.png) |
+
 ## LLM providers
 
 The LLM is optional and pluggable — employee profile/balance/history answers are
@@ -65,7 +100,7 @@ summarize retrieved policy text. Configure in `backend/.env`, then restart the b
 |---|---|---|---|
 | `mock` (default) | Offline, deterministic | — | no key needed |
 | `groq` | Groq Cloud | `GROQ_API_KEY` | model `openai/gpt-oss-20b` |
-| `gemini` | Google Gemini | `GEMINI_API_KEY` | model `gemini-4-hydrogen` |
+| `gemini` | Google Gemini | `GEMINI_API_KEY` | model `gemini-2.5-flash` |
 | `local` | LM Studio / Ollama / vLLM / llama.cpp | `LLM_MODEL` (key optional) | base `http://127.0.0.1:1234/v1` (LM Studio); set `LLM_BASE_URL` for Ollama (`:11434/v1`) or vLLM (`:8000/v1`) |
 | `generic` (aliases `custom`, `openai-compatible`) | Any OpenAI-compatible endpoint | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` as needed | `LLM_PROVIDER_NAME` optional label |
 
@@ -81,7 +116,7 @@ backend/            FastAPI app (app/: api, services, llm providers, repositorie
                     Alembic migrations, seed/reset scripts, pytest suite
 frontend/           React + TypeScript + Vite + Tailwind portal
                     (src/: api client + types + validation, components/widgets)
-docs/               architecture and security-audit documents
+docs/               design note, architecture, security audit, and screenshots
 package.json        root shortcuts delegating to frontend/ (npm run dev/test/…)
 ```
 
@@ -130,7 +165,7 @@ reported distinctly from a genuine zero balance.
 
 ## Tests
 
-Backend — `cd backend && uv run pytest`: 160 tests, fully offline (temp SQLite
+Backend — `cd backend && uv run pytest`: 164 tests, fully offline (temp SQLite
 per test; all LLM HTTP mocked via transports; mock provider forced in conftest).
 Covers FK/constraints, repositories, missing-vs-zero balances, Argon2id/JWT
 cookie auth (incl. issuer/audience/expiry/alg-confusion), inactive rejection,
