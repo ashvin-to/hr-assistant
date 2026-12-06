@@ -1,0 +1,174 @@
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, CalendarDays, FileText, History, RotateCcw, UserRound } from "lucide-react";
+import { userFacingError } from "../api";
+import type { ChatResponse, EmployeeProfileDTO, LeaveBalanceDTO, LeaveHistoryDTO } from "../types";
+import { greeting } from "../utils";
+import { LeaveBalanceWidget } from "./widgets/LeaveBalanceWidget";
+import { LeaveHistoryWidget } from "./widgets/LeaveHistoryWidget";
+
+type Ask = (message: string) => Promise<ChatResponse>;
+
+const QUICK_ACTIONS: Array<{ label: string; message: string; icon: React.ReactNode }> = [
+  { label: "My leave balance", message: "My leave balance", icon: <CalendarDays size={17} /> },
+  { label: "My leave history", message: "My leave history", icon: <History size={17} /> },
+  { label: "Show my profile", message: "Show my profile", icon: <UserRound size={17} /> },
+  { label: "Casual leave policy", message: "Casual leave policy", icon: <FileText size={17} /> },
+];
+
+function Skeleton({ className }: { className: string }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-2xl border border-border bg-surface ${className}`} />;
+}
+
+export function HomePage({
+  profile,
+  ask,
+  onAskInAssistant,
+  onUnauthorized,
+}: {
+  profile: EmployeeProfileDTO;
+  ask: Ask;
+  onAskInAssistant: (message: string) => void;
+  onUnauthorized: () => void;
+}) {
+  const [balance, setBalance] = useState<ChatResponse | null>(null);
+  const [history, setHistory] = useState<ChatResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [balanceResponse, historyResponse] = await Promise.all([
+        ask("What is my leave balance?"),
+        ask("Show my leave history"),
+      ]);
+      if (balanceResponse.widget_type !== "LEAVE_BALANCE" || balanceResponse.widget_payload === null) {
+        throw new Error("Malformed backend response: balance widget missing");
+      }
+      if (historyResponse.widget_type !== "LEAVE_HISTORY" || historyResponse.widget_payload === null) {
+        throw new Error("Malformed backend response: history widget missing");
+      }
+      setBalance(balanceResponse);
+      setHistory(historyResponse);
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      if (status === 401) {
+        onUnauthorized();
+        return;
+      }
+      setError(userFacingError(err, "Couldn't load your leave information. Please try again."));
+    } finally {
+      setLoading(false);
+    }
+  }, [ask, onUnauthorized]);
+
+  useEffect(() => {
+    void load();
+  }, [load, reloadKey]);
+
+  const firstName = profile.full_name.split(/\s+/)[0] ?? profile.full_name;
+  const balancePayload: LeaveBalanceDTO | null =
+    balance?.widget_type === "LEAVE_BALANCE" ? (balance.widget_payload as LeaveBalanceDTO | null) : null;
+  const historyPayload: LeaveHistoryDTO | null =
+    history?.widget_type === "LEAVE_HISTORY" ? (history.widget_payload as LeaveHistoryDTO | null) : null;
+  const totalRemaining = balancePayload ? balancePayload.total_remaining_days : null;
+  const usedThisYear = balancePayload
+    ? balancePayload.items.reduce((sum, i) => sum + i.used_days, 0)
+    : null;
+
+  const stats: Array<{ label: string; value: string; hint: string }> = [
+    {
+      label: "Total remaining",
+      value: totalRemaining === null ? "—" : `${totalRemaining} days`,
+      hint: balancePayload ? `Across all leave types · ${balancePayload.leave_year}` : "Across all leave types",
+    },
+    {
+      label: "Used this year",
+      value: usedThisYear === null ? "—" : `${usedThisYear} days`,
+      hint: "Taken from your recorded balances",
+    },
+    {
+      label: "Department",
+      value: profile.department,
+      hint: profile.designation,
+    },
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+          {greeting()}, {firstName}
+        </h1>
+        <p className="mt-1 text-sm text-ink-soft">
+          {profile.designation} · {profile.department} · {profile.work_location}
+        </p>
+      </header>
+
+      {error ? (
+        <div role="alert" className="mt-6 rounded-2xl border border-danger/30 bg-danger-soft px-5 py-4">
+          <p className="flex items-start gap-2 text-sm text-danger">
+            <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-surface px-3 py-1.5 text-xs font-semibold text-danger hover:bg-raised"
+          >
+            <RotateCcw size={13} aria-hidden="true" /> Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-busy={loading}>
+            {loading
+              ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)
+              : stats.map((stat) => (
+                  <div key={stat.label} className="rounded-2xl border border-border bg-surface px-5 py-4 shadow-sm">
+                    <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">{stat.label}</p>
+                    <p className="tabular mt-1.5 truncate text-[22px] leading-tight font-semibold text-ink">{stat.value}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted">{stat.hint}</p>
+                  </div>
+                ))}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy={loading}>
+            {loading ? (
+              <>
+                <Skeleton className="h-64" />
+                <Skeleton className="h-64" />
+              </>
+            ) : (
+              <>
+                {balancePayload && <LeaveBalanceWidget balance={balancePayload} />}
+                {historyPayload && <LeaveHistoryWidget history={historyPayload} />}
+              </>
+            )}
+          </div>
+        </>
+      )}
+
+      <section aria-label="Quick actions" className="mt-6">
+        <h2 className="text-sm font-semibold tracking-wide text-ink">Quick actions</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {QUICK_ACTIONS.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              onClick={() => onAskInAssistant(action.message)}
+              className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-ink shadow-sm transition-colors hover:border-accent hover:text-accent"
+            >
+              <span className="text-accent" aria-hidden="true">
+                {action.icon}
+              </span>
+              <span className="truncate">{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
